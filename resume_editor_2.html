@@ -1,0 +1,2083 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Resume Editor</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --panel-bg: #f5f4f1;
+        --panel-border: #e2dfd8;
+        --surface: #ffffff;
+        --surface2: #f9f8f5;
+        --ink: #1c1b19;
+        --ink-mid: #4a4845;
+        --ink-soft: #7a7672;
+        --ink-faint: #b0aca5;
+        --accent: #c94a2a;
+        --accent-soft: #fdf2ee;
+        --accent-border: #f0b8a4;
+        --tab-active-bg: #ffffff;
+        --input-bg: #ffffff;
+        --input-border: #dedad3;
+        --input-focus: #c94a2a;
+        --badge-bg: #fdf2ee;
+        --badge-color: #c94a2a;
+        --tag-remove: #c94a2a;
+        --green: #2a7a4a;
+        --green-bg: #edf7f1;
+      }
+
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+      }
+
+      body {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        background: var(--panel-bg);
+        color: var(--ink);
+        -webkit-font-smoothing: antialiased;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ── TOP BAR ── */
+      .topbar {
+        height: 52px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--panel-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1.25rem;
+        flex-shrink: 0;
+        z-index: 100;
+      }
+
+      .topbar-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .topbar-logo {
+        font-family: "Instrument Serif", serif;
+        font-size: 18px;
+        color: var(--ink);
+        letter-spacing: -0.3px;
+      }
+
+      .topbar-logo em {
+        font-style: italic;
+        color: var(--accent);
+      }
+
+      .topbar-badge {
+        font-size: 10px;
+        font-weight: 600;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        color: var(--badge-color);
+        background: var(--badge-bg);
+        border: 1px solid var(--accent-border);
+        padding: 2px 8px;
+        border-radius: 20px;
+      }
+
+      .topbar-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn {
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        padding: 7px 14px;
+        border-radius: 6px;
+        cursor: pointer;
+        border: 1px solid var(--panel-border);
+        background: var(--surface);
+        color: var(--ink-mid);
+        transition: all 0.15s;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .btn:hover {
+        background: var(--surface2);
+        border-color: #ccc;
+        color: var(--ink);
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: white;
+        border-color: var(--accent);
+      }
+
+      .btn-primary:hover {
+        background: #b03d20;
+        border-color: #b03d20;
+        color: white;
+      }
+
+      .btn-green {
+        background: var(--green-bg);
+        color: var(--green);
+        border-color: #b2dcc2;
+      }
+      .btn-green:hover {
+        background: #d8f0e4;
+      }
+
+      /* ── MAIN LAYOUT ── */
+      .workspace {
+        display: flex;
+        flex: 1;
+        overflow: hidden;
+      }
+
+      /* ── PANEL ── */
+      .panel {
+        width: 360px;
+        flex-shrink: 0;
+        background: var(--surface);
+        border-right: 1px solid var(--panel-border);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      /* ── TABS ── */
+      .tabs {
+        display: flex;
+        border-bottom: 1px solid var(--panel-border);
+        background: var(--panel-bg);
+        padding: 6px 6px 0;
+        gap: 2px;
+        flex-wrap: wrap;
+        flex-shrink: 0;
+      }
+
+      .tab {
+        font-size: 11.5px;
+        font-weight: 500;
+        padding: 6px 12px;
+        border-radius: 6px 6px 0 0;
+        cursor: pointer;
+        color: var(--ink-soft);
+        border: 1px solid transparent;
+        border-bottom: none;
+        transition: all 0.15s;
+        white-space: nowrap;
+        background: transparent;
+      }
+
+      .tab:hover {
+        color: var(--ink-mid);
+        background: rgba(255, 255, 255, 0.5);
+      }
+
+      .tab.active {
+        background: var(--surface);
+        color: var(--ink);
+        border-color: var(--panel-border);
+        border-bottom-color: var(--surface);
+        position: relative;
+        bottom: -1px;
+      }
+
+      /* ── FORM BODY ── */
+      .panel-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 1.25rem;
+      }
+
+      .panel-body::-webkit-scrollbar {
+        width: 4px;
+      }
+      .panel-body::-webkit-scrollbar-thumb {
+        background: var(--panel-border);
+        border-radius: 4px;
+      }
+
+      /* ── FORM ELEMENTS ── */
+      .field {
+        margin-bottom: 1rem;
+      }
+
+      .field-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-mid);
+        letter-spacing: 0.3px;
+        margin-bottom: 5px;
+        display: block;
+      }
+
+      .field-hint {
+        font-size: 10.5px;
+        color: var(--ink-faint);
+        margin-top: 3px;
+      }
+
+      input[type="text"],
+      input[type="email"],
+      input[type="url"],
+      textarea,
+      select {
+        width: 100%;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 12.5px;
+        color: var(--ink);
+        background: var(--input-bg);
+        border: 1px solid var(--input-border);
+        border-radius: 6px;
+        padding: 7px 10px;
+        outline: none;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      input:focus,
+      textarea:focus,
+      select:focus {
+        border-color: var(--input-focus);
+        box-shadow: 0 0 0 3px rgba(201, 74, 42, 0.1);
+      }
+
+      textarea {
+        resize: vertical;
+        line-height: 1.6;
+        min-height: 80px;
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+      .field-row-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 8px;
+      }
+
+      /* ── SECTION HEADERS ── */
+      .form-section-head {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        color: var(--ink-faint);
+        padding-bottom: 8px;
+        border-bottom: 1px solid var(--panel-border);
+        margin-bottom: 1rem;
+        margin-top: 0.25rem;
+      }
+
+      /* ── CARD BLOCKS (jobs, projects) ── */
+      .card-block {
+        background: var(--surface2);
+        border: 1px solid var(--panel-border);
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        position: relative;
+      }
+
+      .card-block-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+      }
+
+      .card-block-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--ink-mid);
+      }
+
+      .card-block-actions {
+        display: flex;
+        gap: 4px;
+      }
+
+      .icon-btn {
+        width: 26px;
+        height: 26px;
+        border-radius: 5px;
+        border: 1px solid var(--panel-border);
+        background: var(--surface);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        color: var(--ink-soft);
+        transition: all 0.15s;
+        flex-shrink: 0;
+      }
+
+      .icon-btn:hover {
+        background: var(--surface2);
+        color: var(--ink);
+        border-color: #ccc;
+      }
+      .icon-btn.danger:hover {
+        background: #fff0ee;
+        color: var(--accent);
+        border-color: var(--accent-border);
+      }
+
+      .add-btn {
+        width: 100%;
+        padding: 8px;
+        border: 1.5px dashed var(--panel-border);
+        border-radius: 7px;
+        background: transparent;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-soft);
+        cursor: pointer;
+        transition: all 0.15s;
+        margin-top: 0.25rem;
+      }
+
+      .add-btn:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      /* ── TAG INPUT ── */
+      .tag-input-wrap {
+        border: 1px solid var(--input-border);
+        border-radius: 6px;
+        padding: 6px 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        background: var(--input-bg);
+        cursor: text;
+        min-height: 38px;
+        align-items: center;
+        transition:
+          border-color 0.15s,
+          box-shadow 0.15s;
+      }
+
+      .tag-input-wrap:focus-within {
+        border-color: var(--input-focus);
+        box-shadow: 0 0 0 3px rgba(201, 74, 42, 0.1);
+      }
+
+      .tag-pill {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        background: var(--surface2);
+        border: 1px solid var(--panel-border);
+        border-radius: 4px;
+        padding: 2px 7px 2px 8px;
+        font-size: 11.5px;
+        color: var(--ink-mid);
+        font-weight: 500;
+      }
+
+      .tag-pill-remove {
+        font-size: 14px;
+        line-height: 1;
+        color: var(--ink-faint);
+        cursor: pointer;
+        transition: color 0.1s;
+        padding: 0 1px;
+      }
+
+      .tag-pill-remove:hover {
+        color: var(--tag-remove);
+      }
+
+      .tag-input-field {
+        border: none;
+        outline: none;
+        font-family: "Plus Jakarta Sans", sans-serif;
+        font-size: 12.5px;
+        color: var(--ink);
+        background: transparent;
+        min-width: 80px;
+        flex: 1;
+        padding: 2px 0;
+      }
+
+      /* ── BULLETS EDITOR ── */
+      .bullet-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 6px;
+        margin-bottom: 6px;
+      }
+
+      .bullet-item textarea {
+        flex: 1;
+        min-height: 52px;
+        font-size: 12px;
+      }
+
+      .bullet-dot {
+        color: var(--accent);
+        font-size: 18px;
+        line-height: 1.6;
+        flex-shrink: 0;
+        padding-top: 4px;
+        user-select: none;
+      }
+
+      /* ── COLOR SWATCHES ── */
+      .color-row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+
+      .swatch {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        cursor: pointer;
+        border: 3px solid transparent;
+        transition: all 0.15s;
+        flex-shrink: 0;
+      }
+
+      .swatch.active,
+      .swatch:hover {
+        border-color: var(--ink-mid);
+        transform: scale(1.1);
+      }
+
+      .color-custom {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+      }
+
+      .color-custom input[type="color"] {
+        width: 32px;
+        height: 32px;
+        padding: 2px;
+        border-radius: 50%;
+        border: 1px solid var(--panel-border);
+        cursor: pointer;
+        background: none;
+      }
+
+      .color-custom input[type="text"] {
+        width: 90px;
+        font-size: 12px;
+        font-family: "Plus Jakarta Sans", monospace;
+      }
+
+      /* ── FONT PICKER ── */
+      .font-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 6px;
+      }
+
+      .font-option {
+        padding: 10px 10px 8px;
+        border: 1.5px solid var(--panel-border);
+        border-radius: 7px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: center;
+        background: var(--surface);
+      }
+
+      .font-option:hover {
+        border-color: #bbb;
+      }
+      .font-option.active {
+        border-color: var(--accent);
+        background: var(--accent-soft);
+      }
+
+      .font-option-name {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-mid);
+        margin-bottom: 2px;
+      }
+
+      .font-option-preview {
+        font-size: 15px;
+        color: var(--ink);
+        line-height: 1.2;
+      }
+
+      /* ── COLLAPSIBLE ── */
+      .collapsible-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        padding: 6px 0;
+        user-select: none;
+      }
+
+      .collapsible-head:hover .collapse-arrow {
+        color: var(--ink);
+      }
+      .collapse-arrow {
+        color: var(--ink-faint);
+        font-size: 11px;
+        transition: transform 0.2s;
+      }
+      .collapse-arrow.open {
+        transform: rotate(90deg);
+      }
+      .collapsible-body {
+        display: none;
+        padding-top: 8px;
+      }
+      .collapsible-body.open {
+        display: block;
+      }
+
+      /* ── PREVIEW AREA ── */
+      .preview {
+        flex: 1;
+        overflow: hidden;
+        background: #e8e4dc;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .preview-topbar {
+        height: 40px;
+        background: var(--surface);
+        border-bottom: 1px solid var(--panel-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 1rem;
+        flex-shrink: 0;
+      }
+
+      .preview-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--ink-soft);
+        letter-spacing: 1px;
+        text-transform: uppercase;
+      }
+
+      .preview-zoom {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .zoom-btn {
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--panel-border);
+        border-radius: 4px;
+        background: var(--surface);
+        cursor: pointer;
+        font-size: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--ink-mid);
+        transition: all 0.15s;
+        user-select: none;
+      }
+
+      .zoom-btn:hover {
+        background: var(--surface2);
+        color: var(--ink);
+      }
+      .zoom-val {
+        font-size: 11px;
+        color: var(--ink-soft);
+        font-weight: 500;
+        min-width: 36px;
+        text-align: center;
+      }
+
+      .preview-scroll {
+        flex: 1;
+        overflow: auto;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 2rem;
+      }
+
+      .preview-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      .preview-scroll::-webkit-scrollbar-thumb {
+        background: #c8c3bb;
+        border-radius: 4px;
+      }
+
+      .preview-frame-wrap {
+        transform-origin: top center;
+        transition: transform 0.2s;
+      }
+
+      .preview-frame {
+        width: 900px;
+        border: none;
+        background: white;
+        box-shadow:
+          0 4px 24px rgba(0, 0, 0, 0.12),
+          0 1px 4px rgba(0, 0, 0, 0.08);
+        border-radius: 4px;
+        display: block;
+      }
+
+      /* ── SAVED INDICATOR ── */
+      .save-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        display: inline-block;
+        margin-right: 4px;
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+      .save-dot.visible {
+        opacity: 1;
+      }
+
+      /* ── DRAG HANDLE ── */
+      .drag-handle {
+        cursor: grab;
+        color: var(--ink-faint);
+        font-size: 13px;
+        padding: 0 2px;
+        flex-shrink: 0;
+        user-select: none;
+        line-height: 1;
+        padding-top: 6px;
+      }
+      .drag-handle:active {
+        cursor: grabbing;
+      }
+
+      /* ── DIVIDER IN PANEL ── */
+      .panel-divider {
+        height: 1px;
+        background: var(--panel-border);
+        margin: 1.25rem -1.25rem;
+      }
+
+      /* ── TOGGLE SWITCH ── */
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.75rem;
+      }
+
+      .toggle-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-mid);
+      }
+
+      .toggle {
+        position: relative;
+        width: 36px;
+        height: 20px;
+        flex-shrink: 0;
+      }
+
+      .toggle input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+
+      .toggle-slider {
+        position: absolute;
+        inset: 0;
+        background: var(--panel-border);
+        border-radius: 20px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+
+      .toggle-slider::before {
+        content: "";
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        left: 3px;
+        top: 3px;
+        background: white;
+        border-radius: 50%;
+        transition: 0.2s;
+      }
+
+      .toggle input:checked + .toggle-slider {
+        background: var(--accent);
+      }
+      .toggle input:checked + .toggle-slider::before {
+        transform: translateX(16px);
+      }
+    </style>
+  </head>
+  <body>
+    <!-- TOP BAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-logo">Resume <em>Editor</em></span>
+        <span class="topbar-badge">Live Preview</span>
+      </div>
+      <div class="topbar-actions">
+        <span class="save-dot" id="saveDot"></span>
+        <button class="btn" onclick="resetToDefaults()">↺ Reset</button>
+        <button class="btn btn-green" onclick="downloadResume()">
+          ⬇ Download HTML
+        </button>
+      </div>
+    </div>
+
+    <!-- WORKSPACE -->
+    <div class="workspace">
+      <!-- LEFT PANEL -->
+      <div class="panel">
+        <div class="tabs">
+          <div class="tab active" data-tab="personal">Personal</div>
+          <div class="tab" data-tab="experience">Experience</div>
+          <div class="tab" data-tab="projects">Projects</div>
+          <div class="tab" data-tab="skills">Skills</div>
+          <div class="tab" data-tab="style">Style</div>
+        </div>
+
+        <div class="panel-body">
+          <!-- ══ PERSONAL TAB ══ -->
+          <div id="tab-personal" class="tab-panel">
+            <div class="form-section-head">Identity</div>
+            <div class="field">
+              <label class="field-label">Full Name</label>
+              <input
+                type="text"
+                id="f-name"
+                value="Your Name"
+                oninput="update()"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label">Job Title</label>
+              <input
+                type="text"
+                id="f-title"
+                value="Full-Stack Web Developer"
+                oninput="update()"
+              />
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Contact Info</div>
+
+            <div class="field">
+              <label class="field-label">Location</label>
+              <input
+                type="text"
+                id="f-location"
+                value="Dhaka, Bangladesh"
+                oninput="update()"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label">Email</label>
+              <input
+                type="email"
+                id="f-email"
+                value="your@email.com"
+                oninput="update()"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label">GitHub URL</label>
+              <input
+                type="text"
+                id="f-github"
+                value="github.com/yourhandle"
+                oninput="update()"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label">LinkedIn URL</label>
+              <input
+                type="text"
+                id="f-linkedin"
+                value="linkedin.com/in/yourhandle"
+                oninput="update()"
+              />
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Profile Summary</div>
+
+            <div class="field">
+              <label class="field-label">Profile Text</label>
+              <textarea id="f-profile" rows="5" oninput="update()">
+Self-taught full-stack developer with 6+ years of experience building production web systems — from client-facing platforms to internal enterprise tools. Driven by curiosity about how computers work at a fundamental level and a genuine love for solving problems through code. Comfortable across the stack: frontend architecture, backend APIs, CMS integrations, deployment pipelines, and infrastructure.</textarea
+              >
+              <div class="field-hint">
+                Wrap text in **bold** for emphasis (e.g. **6+ years**)
+              </div>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Interests</div>
+
+            <div class="field">
+              <label class="field-label">Interest Items</label>
+              <div class="tag-input-wrap" id="interests-wrap"></div>
+              <div class="field-hint">Press Enter or comma to add</div>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Education</div>
+
+            <div class="field-row">
+              <div class="field">
+                <label class="field-label">Degree / Method</label>
+                <input
+                  type="text"
+                  id="f-edu-degree"
+                  value="Self-Taught"
+                  oninput="update()"
+                />
+              </div>
+              <div class="field">
+                <label class="field-label">Field</label>
+                <input
+                  type="text"
+                  id="f-edu-field"
+                  value="Web Development"
+                  oninput="update()"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label class="field-label">Year Range</label>
+              <input
+                type="text"
+                id="f-edu-year"
+                value="2018 — ongoing"
+                oninput="update()"
+              />
+            </div>
+            <div class="field">
+              <label class="field-label">Note</label>
+              <textarea id="f-edu-note" rows="2" oninput="update()">
+Documentation, open-source projects, and building real systems from scratch — the primary curriculum.</textarea
+              >
+            </div>
+          </div>
+
+          <!-- ══ EXPERIENCE TAB ══ -->
+          <div id="tab-experience" class="tab-panel" style="display: none">
+            <div class="form-section-head">Work Experience</div>
+            <div id="jobs-container"></div>
+            <button class="add-btn" onclick="addJob()">+ Add Position</button>
+          </div>
+
+          <!-- ══ PROJECTS TAB ══ -->
+          <div id="tab-projects" class="tab-panel" style="display: none">
+            <div class="form-section-head">Notable Projects</div>
+            <div id="projects-container"></div>
+            <button class="add-btn" onclick="addProject()">
+              + Add Project
+            </button>
+          </div>
+
+          <!-- ══ SKILLS TAB ══ -->
+          <div id="tab-skills" class="tab-panel" style="display: none">
+            <div class="form-section-head">Tech Stack</div>
+            <div id="skills-container"></div>
+            <button class="add-btn" onclick="addSkillGroup()">
+              + Add Skill Group
+            </button>
+          </div>
+
+          <!-- ══ STYLE TAB ══ -->
+          <div id="tab-style" class="tab-panel" style="display: none">
+            <div class="form-section-head">Accent Color</div>
+            <div class="field">
+              <label class="field-label">Preset Colors</label>
+              <div class="color-row" id="color-swatches"></div>
+              <div class="color-custom">
+                <input
+                  type="color"
+                  id="custom-color-picker"
+                  value="#c94a2a"
+                  oninput="setCustomColor(this.value)"
+                />
+                <input
+                  type="text"
+                  id="custom-color-text"
+                  value="#c94a2a"
+                  oninput="setCustomColor(this.value)"
+                  placeholder="#hex"
+                />
+              </div>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Background</div>
+            <div class="field">
+              <label class="field-label">Page Background</label>
+              <div class="color-row" id="bg-swatches"></div>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Typography</div>
+            <div class="field">
+              <label class="field-label">Display Font (headings)</label>
+              <div class="font-grid" id="display-font-grid"></div>
+            </div>
+            <div class="field" style="margin-top: 0.75rem">
+              <label class="field-label">Body Font</label>
+              <div class="font-grid" id="body-font-grid"></div>
+            </div>
+
+            <div class="panel-divider"></div>
+            <div class="form-section-head">Layout</div>
+            <div class="toggle-row">
+              <span class="toggle-label">Show Profile Section</span>
+              <label class="toggle"
+                ><input
+                  type="checkbox"
+                  id="tog-profile"
+                  checked
+                  onchange="update()" /><span class="toggle-slider"></span
+              ></label>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">Show Projects Section</span>
+              <label class="toggle"
+                ><input
+                  type="checkbox"
+                  id="tog-projects"
+                  checked
+                  onchange="update()" /><span class="toggle-slider"></span
+              ></label>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">Show Interests Section</span>
+              <label class="toggle"
+                ><input
+                  type="checkbox"
+                  id="tog-interests"
+                  checked
+                  onchange="update()" /><span class="toggle-slider"></span
+              ></label>
+            </div>
+          </div>
+        </div>
+        <!-- /panel-body -->
+      </div>
+      <!-- /panel -->
+
+      <!-- RIGHT PREVIEW -->
+      <div class="preview">
+        <div class="preview-topbar">
+          <span class="preview-label">Live Preview</span>
+          <div class="preview-zoom">
+            <div class="zoom-btn" onclick="changeZoom(-10)">−</div>
+            <span class="zoom-val" id="zoom-val">75%</span>
+            <div class="zoom-btn" onclick="changeZoom(10)">+</div>
+          </div>
+        </div>
+        <div class="preview-scroll" id="preview-scroll">
+          <div class="preview-frame-wrap" id="frame-wrap">
+            <iframe
+              class="preview-frame"
+              id="preview-frame"
+              height="1100"
+            ></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- /workspace -->
+
+    <script>
+      // ══════════════════════════════════════════════════════
+      // STATE
+      // ══════════════════════════════════════════════════════
+      let zoom = 75;
+
+      let state = {
+        accent: "#c94a2a",
+        bg: "#faf8f4",
+        bgWarm: "#f2ede4",
+        displayFont: "Instrument Serif",
+        bodyFont: "Plus Jakarta Sans",
+        interests: [
+          "Systems thinking",
+          "How computers work under the hood",
+          "Open source tools",
+          "Linux internals",
+          "Building things that ship",
+        ],
+        jobs: [
+          {
+            title: "Full-Stack Developer",
+            company: "Codesign",
+            period: "Nov 2023 — Jan 2026",
+            siteUrl: "",
+            sites: [],
+            bullets: [
+              "Worked with Django-based backends including Wagtail CMS — building custom page types, API endpoints, and content workflows.",
+              "Architected and built an internal task management system (similar to ClickUp) from scratch using React, Express, and MongoDB — featuring full role-based access control and deep customisation per business unit.",
+              "Managed deployment pipelines using GitLab CI/CD, Docker, and Nginx across multiple projects.",
+            ],
+          },
+          {
+            title: "Freelance Web Developer",
+            company: "Independent",
+            period: "2018 — Present",
+            siteUrl: "",
+            sites: [],
+            bullets: [
+              "Built a Diagnostic Lab Management System (2019) — full CRUD app with React, Express, and MongoDB handling patient records, test tracking, and reporting.",
+              "Developed a Currency Exchange Platform — customer-facing site in Next.js with a separate React admin panel, backed by Express/MongoDB.",
+              "Currently building a multi-tenant website management platform — single admin panel managing multiple websites, with AI-powered content and layout generation using Wagtail and Nuxt.js.",
+            ],
+          },
+        ],
+        projects: [
+          {
+            title: "Enterprise Task Management System",
+            meta: "React · Express · MongoDB · Role-based access",
+            desc: "A ClickUp-style project management platform built for internal company use. Features include granular role-based permissions, custom workflow states, team management, and reporting dashboards — built entirely to spec for complex organisational needs.",
+            badge: "",
+          },
+          {
+            title: "Multi-Tenant CMS Platform",
+            meta: "Wagtail · Nuxt.js · AI integration · Multi-tenancy",
+            desc: "A SaaS-style admin panel that lets one operator manage multiple client websites from a single interface. Integrates AI APIs for automated content generation and dynamic layout suggestions.",
+            badge: "In Progress",
+          },
+          {
+            title: "Diagnostic Lab Management System",
+            meta: "React · Express · MongoDB · Client project",
+            desc: "End-to-end system for a diagnostic lab: patient registration, test assignment, result entry, and report generation. First professional client project, delivered 2019.",
+            badge: "",
+          },
+        ],
+        skillGroups: [
+          {
+            label: "Frontend",
+            tags: ["Nuxt.js", "Next.js", "React", "Vue", "GSAP"],
+          },
+          {
+            label: "Backend",
+            tags: ["Django", "Wagtail", "Express.js", "REST APIs"],
+          },
+          { label: "Database", tags: ["MongoDB", "PostgreSQL"] },
+          {
+            label: "Infra & Tools",
+            tags: ["Docker", "Nginx", "GitLab CI/CD", "Linux", "Git", "Neovim"],
+          },
+          {
+            label: "Languages",
+            tags: ["JavaScript", "TypeScript", "Python", "HTML/CSS"],
+          },
+        ],
+      };
+
+      // ══════════════════════════════════════════════════════
+      // LOCAL STORAGE
+      // ══════════════════════════════════════════════════════
+      const STORAGE_KEY = "resume_editor_state_v1";
+      const FORM_FIELD_IDS = [
+        "f-name",
+        "f-title",
+        "f-location",
+        "f-email",
+        "f-github",
+        "f-linkedin",
+        "f-profile",
+        "f-edu-degree",
+        "f-edu-field",
+        "f-edu-year",
+        "f-edu-note",
+      ];
+      const TOGGLE_IDS = ["tog-profile", "tog-projects", "tog-interests"];
+
+      function getFormData() {
+        const form = {};
+        FORM_FIELD_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) form[id] = el.value;
+        });
+        TOGGLE_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el) form[id] = el.checked;
+        });
+        return form;
+      }
+
+      function applyFormData(form = {}) {
+        FORM_FIELD_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && typeof form[id] === "string") el.value = form[id];
+        });
+        TOGGLE_IDS.forEach((id) => {
+          const el = document.getElementById(id);
+          if (el && typeof form[id] === "boolean") el.checked = form[id];
+        });
+      }
+
+      function saveToLocalStorage() {
+        try {
+          const payload = {
+            zoom,
+            state,
+            form: getFormData(),
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const payload = JSON.parse(raw);
+          if (!payload || typeof payload !== "object") return;
+
+          if (typeof payload.zoom === "number") {
+            zoom = Math.min(100, Math.max(40, payload.zoom));
+          }
+
+          if (payload.state && typeof payload.state === "object") {
+            state = { ...state, ...payload.state };
+          }
+
+          if (payload.form && typeof payload.form === "object") {
+            applyFormData(payload.form);
+          }
+        } catch (_) {}
+      }
+
+      // ══════════════════════════════════════════════════════
+      // TABS
+      // ══════════════════════════════════════════════════════
+      document.querySelectorAll(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document
+            .querySelectorAll(".tab")
+            .forEach((t) => t.classList.remove("active"));
+          document
+            .querySelectorAll(".tab-panel")
+            .forEach((p) => (p.style.display = "none"));
+          tab.classList.add("active");
+          document.getElementById("tab-" + tab.dataset.tab).style.display =
+            "block";
+        });
+      });
+
+      // ══════════════════════════════════════════════════════
+      // ZOOM
+      // ══════════════════════════════════════════════════════
+      function changeZoom(delta) {
+        zoom = Math.min(100, Math.max(40, zoom + delta));
+        document.getElementById("zoom-val").textContent = zoom + "%";
+        document.getElementById("frame-wrap").style.transform =
+          `scale(${zoom / 100})`;
+        updateFrameWrapHeight();
+        saveToLocalStorage();
+      }
+
+      function updateFrameWrapHeight() {
+        const fw = document.getElementById("frame-wrap");
+        const frame = document.getElementById("preview-frame");
+        const scale = zoom / 100;
+        const frameH = frame.offsetHeight;
+        fw.style.marginBottom = `${frameH * scale - frameH + 32}px`;
+      }
+
+      // ══════════════════════════════════════════════════════
+      // TAG INPUT (interests)
+      // ══════════════════════════════════════════════════════
+      function buildInterestsInput() {
+        const wrap = document.getElementById("interests-wrap");
+        wrap.innerHTML = "";
+        state.interests.forEach((tag, i) => {
+          const pill = document.createElement("span");
+          pill.className = "tag-pill";
+          pill.innerHTML = `${tag}<span class="tag-pill-remove" onclick="removeInterest(${i})">×</span>`;
+          wrap.appendChild(pill);
+        });
+        const input = document.createElement("input");
+        input.className = "tag-input-field";
+        input.placeholder = "Add interest…";
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            const val = input.value.trim().replace(/,$/, "");
+            if (val) {
+              state.interests.push(val);
+              buildInterestsInput();
+              update();
+            }
+          } else if (
+            e.key === "Backspace" &&
+            !input.value &&
+            state.interests.length
+          ) {
+            state.interests.pop();
+            buildInterestsInput();
+            update();
+          }
+        });
+        wrap.appendChild(input);
+        wrap.addEventListener("click", () => input.focus());
+      }
+
+      function removeInterest(i) {
+        state.interests.splice(i, 1);
+        buildInterestsInput();
+        update();
+      }
+
+      // ══════════════════════════════════════════════════════
+      // JOBS
+      // ══════════════════════════════════════════════════════
+      function buildJobs() {
+        const container = document.getElementById("jobs-container");
+        container.innerHTML = "";
+        state.jobs.forEach((job, ji) => {
+          const card = document.createElement("div");
+          card.className = "card-block";
+          card.innerHTML = `
+      <div class="card-block-head">
+        <span class="card-block-title">Position ${ji + 1}</span>
+        <div class="card-block-actions">
+          ${ji > 0 ? `<button class="icon-btn" onclick="moveJob(${ji},-1)" title="Move up">↑</button>` : ""}
+          ${ji < state.jobs.length - 1 ? `<button class="icon-btn" onclick="moveJob(${ji},1)" title="Move down">↓</button>` : ""}
+          <button class="icon-btn danger" onclick="removeJob(${ji})" title="Remove">✕</button>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Job Title</label>
+          <input type="text" value="${esc(job.title)}" oninput="state.jobs[${ji}].title=this.value;update()">
+        </div>
+        <div class="field">
+          <label class="field-label">Company</label>
+          <input type="text" value="${esc(job.company)}" oninput="state.jobs[${ji}].company=this.value;update()">
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Period</label>
+          <input type="text" value="${esc(job.period)}" oninput="state.jobs[${ji}].period=this.value;update()">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Bullet Points</label>
+        <div id="bullets-${ji}"></div>
+        <button class="add-btn" onclick="addBullet(${ji})" style="margin-top:4px;font-size:11px;padding:5px">+ Add bullet</button>
+      </div>
+      <div class="field">
+        <label class="field-label">Sites Worked On <span style="color:var(--ink-faint);font-weight:400">(shown below bullets)</span></label>
+        <div id="sites-${ji}"></div>
+        <button class="add-btn" onclick="addSite(${ji})" style="margin-top:4px;font-size:11px;padding:5px">+ Add site</button>
+      </div>
+    `;
+          container.appendChild(card);
+          buildBullets(ji);
+          buildSites(ji);
+        });
+      }
+
+      function buildBullets(ji) {
+        const container = document.getElementById(`bullets-${ji}`);
+        if (!container) return;
+        container.innerHTML = "";
+        state.jobs[ji].bullets.forEach((b, bi) => {
+          const row = document.createElement("div");
+          row.className = "bullet-item";
+          row.innerHTML = `
+      <span class="bullet-dot">·</span>
+      <textarea oninput="state.jobs[${ji}].bullets[${bi}]=this.value;update()">${esc(b)}</textarea>
+      <button class="icon-btn danger" onclick="removeBullet(${ji},${bi})" style="margin-top:4px">✕</button>
+    `;
+          container.appendChild(row);
+        });
+      }
+
+      function addBullet(ji) {
+        state.jobs[ji].bullets.push("");
+        buildBullets(ji);
+        update();
+      }
+
+      function removeBullet(ji, bi) {
+        state.jobs[ji].bullets.splice(bi, 1);
+        buildBullets(ji);
+        update();
+      }
+
+      // ── SITES ──
+      function buildSites(ji) {
+        const container = document.getElementById(`sites-${ji}`);
+        if (!container) return;
+        container.innerHTML = "";
+        if (!state.jobs[ji].sites) state.jobs[ji].sites = [];
+        state.jobs[ji].sites.forEach((site, si) => {
+          const row = document.createElement("div");
+          row.style.cssText =
+            "display:flex;gap:6px;align-items:center;margin-bottom:6px;";
+          row.innerHTML = `
+      <input type="text" value="${esc(site.label)}" placeholder="Label (e.g. codesign.io)" style="flex:1;font-size:12px" oninput="state.jobs[${ji}].sites[${si}].label=this.value;update()">
+      <input type="text" value="${esc(site.url)}" placeholder="URL (e.g. https://...)" style="flex:1.4;font-size:12px" oninput="state.jobs[${ji}].sites[${si}].url=this.value;update()">
+      <button class="icon-btn danger" onclick="removeSite(${ji},${si})">✕</button>
+    `;
+          container.appendChild(row);
+        });
+      }
+
+      function addSite(ji) {
+        if (!state.jobs[ji].sites) state.jobs[ji].sites = [];
+        state.jobs[ji].sites.push({ label: "", url: "" });
+        buildSites(ji);
+        update();
+      }
+
+      function removeSite(ji, si) {
+        state.jobs[ji].sites.splice(si, 1);
+        buildSites(ji);
+        update();
+      }
+
+      function addJob() {
+        state.jobs.push({
+          title: "New Position",
+          company: "Company Name",
+          period: "20XX — Present",
+          siteUrl: "",
+          sites: [],
+          bullets: ["Your achievement here."],
+        });
+        buildJobs();
+        update();
+      }
+
+      function removeJob(ji) {
+        state.jobs.splice(ji, 1);
+        buildJobs();
+        update();
+      }
+
+      function moveJob(ji, dir) {
+        const t = state.jobs[ji];
+        state.jobs[ji] = state.jobs[ji + dir];
+        state.jobs[ji + dir] = t;
+        buildJobs();
+        update();
+      }
+
+      // ══════════════════════════════════════════════════════
+      // PROJECTS
+      // ══════════════════════════════════════════════════════
+      function buildProjects() {
+        const container = document.getElementById("projects-container");
+        container.innerHTML = "";
+        state.projects.forEach((proj, pi) => {
+          const card = document.createElement("div");
+          card.className = "card-block";
+          card.innerHTML = `
+      <div class="card-block-head">
+        <span class="card-block-title">Project ${pi + 1}</span>
+        <div class="card-block-actions">
+          ${pi > 0 ? `<button class="icon-btn" onclick="moveProject(${pi},-1)">↑</button>` : ""}
+          ${pi < state.projects.length - 1 ? `<button class="icon-btn" onclick="moveProject(${pi},1)">↓</button>` : ""}
+          <button class="icon-btn danger" onclick="removeProject(${pi})">✕</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Project Title</label>
+        <input type="text" value="${esc(proj.title)}" oninput="state.projects[${pi}].title=this.value;update()">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label class="field-label">Tech Stack / Meta</label>
+          <input type="text" value="${esc(proj.meta)}" oninput="state.projects[${pi}].meta=this.value;update()">
+        </div>
+        <div class="field">
+          <label class="field-label">Badge (optional)</label>
+          <input type="text" value="${esc(proj.badge)}" placeholder="e.g. In Progress" oninput="state.projects[${pi}].badge=this.value;update()">
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Description</label>
+        <textarea oninput="state.projects[${pi}].desc=this.value;update()">${esc(proj.desc)}</textarea>
+      </div>
+    `;
+          container.appendChild(card);
+        });
+      }
+
+      function addProject() {
+        state.projects.push({
+          title: "New Project",
+          meta: "Tech · Stack",
+          desc: "Project description.",
+          badge: "",
+        });
+        buildProjects();
+        update();
+      }
+
+      function removeProject(pi) {
+        state.projects.splice(pi, 1);
+        buildProjects();
+        update();
+      }
+
+      function moveProject(pi, dir) {
+        const t = state.projects[pi];
+        state.projects[pi] = state.projects[pi + dir];
+        state.projects[pi + dir] = t;
+        buildProjects();
+        update();
+      }
+
+      // ══════════════════════════════════════════════════════
+      // SKILLS
+      // ══════════════════════════════════════════════════════
+      function buildSkillGroups() {
+        const container = document.getElementById("skills-container");
+        container.innerHTML = "";
+        state.skillGroups.forEach((group, gi) => {
+          const card = document.createElement("div");
+          card.className = "card-block";
+          card.innerHTML = `
+      <div class="card-block-head">
+        <span class="card-block-title">${esc(group.label) || "Group " + (gi + 1)}</span>
+        <div class="card-block-actions">
+          ${gi > 0 ? `<button class="icon-btn" onclick="moveSkillGroup(${gi},-1)">↑</button>` : ""}
+          ${gi < state.skillGroups.length - 1 ? `<button class="icon-btn" onclick="moveSkillGroup(${gi},1)">↓</button>` : ""}
+          <button class="icon-btn danger" onclick="removeSkillGroup(${gi})">✕</button>
+        </div>
+      </div>
+      <div class="field">
+        <label class="field-label">Group Label</label>
+        <input type="text" value="${esc(group.label)}" oninput="state.skillGroups[${gi}].label=this.value;buildSkillGroups();update()">
+      </div>
+      <div class="field">
+        <label class="field-label">Skills</label>
+        <div class="tag-input-wrap" id="skill-tags-${gi}"></div>
+        <div class="field-hint">Press Enter or comma to add a skill</div>
+      </div>
+    `;
+          container.appendChild(card);
+          buildSkillTags(gi);
+        });
+      }
+
+      function buildSkillTags(gi) {
+        const wrap = document.getElementById(`skill-tags-${gi}`);
+        if (!wrap) return;
+        wrap.innerHTML = "";
+        state.skillGroups[gi].tags.forEach((tag, ti) => {
+          const pill = document.createElement("span");
+          pill.className = "tag-pill";
+          pill.innerHTML = `${esc(tag)}<span class="tag-pill-remove" onclick="removeSkillTag(${gi},${ti})">×</span>`;
+          wrap.appendChild(pill);
+        });
+        const input = document.createElement("input");
+        input.className = "tag-input-field";
+        input.placeholder = "Add skill…";
+        input.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === ",") {
+            e.preventDefault();
+            const val = input.value.trim().replace(/,$/, "");
+            if (val) {
+              state.skillGroups[gi].tags.push(val);
+              buildSkillTags(gi);
+              update();
+            }
+          } else if (
+            e.key === "Backspace" &&
+            !input.value &&
+            state.skillGroups[gi].tags.length
+          ) {
+            state.skillGroups[gi].tags.pop();
+            buildSkillTags(gi);
+            update();
+          }
+        });
+        wrap.appendChild(input);
+        wrap.addEventListener("click", () => input.focus());
+      }
+
+      function removeSkillTag(gi, ti) {
+        state.skillGroups[gi].tags.splice(ti, 1);
+        buildSkillTags(gi);
+        update();
+      }
+
+      function addSkillGroup() {
+        state.skillGroups.push({ label: "New Group", tags: [] });
+        buildSkillGroups();
+        update();
+      }
+
+      function removeSkillGroup(gi) {
+        state.skillGroups.splice(gi, 1);
+        buildSkillGroups();
+        update();
+      }
+
+      function moveSkillGroup(gi, dir) {
+        const t = state.skillGroups[gi];
+        state.skillGroups[gi] = state.skillGroups[gi + dir];
+        state.skillGroups[gi + dir] = t;
+        buildSkillGroups();
+        update();
+      }
+
+      // ══════════════════════════════════════════════════════
+      // STYLE: COLORS & FONTS
+      // ══════════════════════════════════════════════════════
+      const ACCENT_COLORS = [
+        { color: "#c94a2a", name: "Terracotta" },
+        { color: "#2563eb", name: "Cobalt" },
+        { color: "#16a34a", name: "Forest" },
+        { color: "#7c3aed", name: "Violet" },
+        { color: "#c2410c", name: "Rust" },
+        { color: "#0f766e", name: "Teal" },
+        { color: "#be185d", name: "Rose" },
+        { color: "#1e40af", name: "Navy" },
+      ];
+
+      const BG_COLORS = [
+        { color: "#faf8f4", warm: "#f2ede4", name: "Warm Ivory" },
+        { color: "#ffffff", warm: "#f5f5f5", name: "Pure White" },
+        { color: "#f8f9fa", warm: "#eef0f2", name: "Cool Gray" },
+        { color: "#f5f0eb", warm: "#ede5d8", name: "Sand" },
+        { color: "#f0f4f8", warm: "#e2eaf2", name: "Sky" },
+      ];
+
+      const DISPLAY_FONTS = [
+        {
+          name: "Instrument Serif",
+          preview: "Aa",
+          import: "Instrument+Serif:ital@0;1",
+        },
+        {
+          name: "Playfair Display",
+          preview: "Aa",
+          import: "Playfair+Display:wght@400;700",
+        },
+        {
+          name: "Cormorant Garamond",
+          preview: "Aa",
+          import: "Cormorant+Garamond:ital,wght@0,400;0,600;1,400",
+        },
+        {
+          name: "Lora",
+          preview: "Aa",
+          import: "Lora:ital,wght@0,400;0,600;1,400",
+        },
+      ];
+
+      const BODY_FONTS = [
+        {
+          name: "Plus Jakarta Sans",
+          preview: "Aa",
+          import: "Plus+Jakarta+Sans:wght@300;400;500;600",
+        },
+        { name: "Inter", preview: "Aa", import: "Inter:wght@300;400;500;600" },
+        {
+          name: "DM Sans",
+          preview: "Aa",
+          import: "DM+Sans:wght@300;400;500;600",
+        },
+        {
+          name: "Nunito Sans",
+          preview: "Aa",
+          import: "Nunito+Sans:wght@300;400;600",
+        },
+      ];
+
+      function buildColorSwatches() {
+        const wrap = document.getElementById("color-swatches");
+        ACCENT_COLORS.forEach((c) => {
+          const s = document.createElement("div");
+          s.className = "swatch" + (c.color === state.accent ? " active" : "");
+          s.style.background = c.color;
+          s.title = c.name;
+          s.onclick = () => {
+            state.accent = c.color;
+            document.getElementById("custom-color-picker").value = c.color;
+            document.getElementById("custom-color-text").value = c.color;
+            buildColorSwatches();
+            update();
+          };
+          wrap.appendChild(s);
+        });
+      }
+
+      function buildBgSwatches() {
+        const wrap = document.getElementById("bg-swatches");
+        BG_COLORS.forEach((c) => {
+          const s = document.createElement("div");
+          s.className = "swatch" + (c.color === state.bg ? " active" : "");
+          s.style.background = c.color;
+          s.style.border = "2px solid #ccc";
+          s.title = c.name;
+          s.onclick = () => {
+            state.bg = c.color;
+            state.bgWarm = c.warm;
+            buildBgSwatches();
+            update();
+          };
+          wrap.appendChild(s);
+        });
+      }
+
+      function setCustomColor(val) {
+        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
+          state.accent = val;
+          document.getElementById("custom-color-picker").value = val;
+          document.getElementById("custom-color-text").value = val;
+          document
+            .querySelectorAll("#color-swatches .swatch")
+            .forEach((s) => s.classList.remove("active"));
+          update();
+        }
+      }
+
+      function buildFontGrids() {
+        const dg = document.getElementById("display-font-grid");
+        DISPLAY_FONTS.forEach((f) => {
+          const opt = document.createElement("div");
+          opt.className =
+            "font-option" + (f.name === state.displayFont ? " active" : "");
+          opt.innerHTML = `<div class="font-option-name">${f.name.split(" ")[0]}</div><div class="font-option-preview" style="font-family:'${f.name}',serif">${f.preview}</div>`;
+          opt.onclick = () => {
+            state.displayFont = f.name;
+            document
+              .querySelectorAll("#display-font-grid .font-option")
+              .forEach((o) => o.classList.remove("active"));
+            opt.classList.add("active");
+            update();
+          };
+          dg.appendChild(opt);
+        });
+
+        const bg = document.getElementById("body-font-grid");
+        BODY_FONTS.forEach((f) => {
+          const opt = document.createElement("div");
+          opt.className =
+            "font-option" + (f.name === state.bodyFont ? " active" : "");
+          opt.innerHTML = `<div class="font-option-name">${f.name.split(" ")[0]}</div><div class="font-option-preview" style="font-family:'${f.name}',sans-serif">${f.preview}</div>`;
+          opt.onclick = () => {
+            state.bodyFont = f.name;
+            document
+              .querySelectorAll("#body-font-grid .font-option")
+              .forEach((o) => o.classList.remove("active"));
+            opt.classList.add("active");
+            update();
+          };
+          bg.appendChild(opt);
+        });
+      }
+
+      // ══════════════════════════════════════════════════════
+      // RESUME HTML GENERATOR
+      // ══════════════════════════════════════════════════════
+      function esc(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function escHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function renderMarkdown(text) {
+        return escHtml(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      }
+
+      function getAllFontImports() {
+        const displayImport =
+          DISPLAY_FONTS.find((f) => f.name === state.displayFont)?.import || "";
+        const bodyImport =
+          BODY_FONTS.find((f) => f.name === state.bodyFont)?.import || "";
+        return `https://fonts.googleapis.com/css2?family=${displayImport}&family=${bodyImport}&display=swap`;
+      }
+
+      function generateResumeHTML() {
+        const showProfile =
+          document.getElementById("tog-profile")?.checked !== false;
+        const showProjects =
+          document.getElementById("tog-projects")?.checked !== false;
+        const showInterests =
+          document.getElementById("tog-interests")?.checked !== false;
+
+        const name = document.getElementById("f-name")?.value || "Your Name";
+        const nameParts = name.trim().split(/\s+/);
+        const firstName = nameParts.slice(0, -1).join(" ") || nameParts[0];
+        const lastName =
+          nameParts.length > 1 ? nameParts[nameParts.length - 1] : "";
+        const displayName = lastName
+          ? `${esc(firstName)} <em>${esc(lastName)}</em>`
+          : esc(firstName);
+
+        const title = document.getElementById("f-title")?.value || "";
+        const location = document.getElementById("f-location")?.value || "";
+        const email = document.getElementById("f-email")?.value || "";
+        const github = document.getElementById("f-github")?.value || "";
+        const linkedin = document.getElementById("f-linkedin")?.value || "";
+        const profile = document.getElementById("f-profile")?.value || "";
+        const eduDegree = document.getElementById("f-edu-degree")?.value || "";
+        const eduField = document.getElementById("f-edu-field")?.value || "";
+        const eduYear = document.getElementById("f-edu-year")?.value || "";
+        const eduNote = document.getElementById("f-edu-note")?.value || "";
+
+        const accent = state.accent;
+        const bg = state.bg;
+        const bgWarm = state.bgWarm;
+        const df = state.displayFont;
+        const bf = state.bodyFont;
+
+        const jobsHTML = state.jobs
+          .map((job) => {
+            const sites = (job.sites || []).filter((s) => s.label || s.url);
+            const sitesBlock = sites.length
+              ? `
+      <div class="job-sites">
+        <span class="job-sites-label">Sites</span>
+        ${sites
+          .map((s) => {
+            const url = s.url.trim();
+            const fullUrl =
+              url && !/^https?:\/\//i.test(url) ? "https://" + url : url;
+            const label = s.label.trim() || url;
+            return url
+              ? `<a class="job-site-chip" href="${esc(fullUrl)}" target="_blank" rel="noopener"><svg width="9" height="9" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 2H2a1 1 0 0 0-1 1v7a1 1 0 0 0 1 1h7a1 1 0 0 0 1-1V7M7.5 1H11m0 0v3.5M11 1 5.5 6.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>${esc(label)}</a>`
+              : `<span class="job-site-chip job-site-chip--plain">${esc(label)}</span>`;
+          })
+          .join("")}
+      </div>`
+              : "";
+            return `
+    <div class="job">
+      <div class="job-header">
+        <div class="job-title">${esc(job.title)}</div>
+        <div class="job-period">${esc(job.period)}</div>
+      </div>
+      <div class="job-company-row">
+        <span class="job-company">${esc(job.company)}</span>
+      </div>
+      <ul class="bullet-list">
+        ${job.bullets
+          .filter((b) => b.trim())
+          .map((b) => `<li>${renderMarkdown(b)}</li>`)
+          .join("\n        ")}
+      </ul>${sitesBlock}
+    </div>`;
+          })
+          .join("\n");
+
+        const projectsHTML = state.projects
+          .map(
+            (proj) => `
+    <div class="project">
+      <div class="project-title">${esc(proj.title)}${proj.badge ? ` <span class="project-badge">${esc(proj.badge)}</span>` : ""}</div>
+      <div class="project-meta">${esc(proj.meta)}</div>
+      <p class="project-desc">${escHtml(proj.desc)}</p>
+    </div>`,
+          )
+          .join("\n");
+
+        const skillsHTML = state.skillGroups
+          .map(
+            (g) => `
+    <div class="skill-group">
+      <div class="skill-group-label">${esc(g.label)}</div>
+      <div class="skill-tags">
+        ${g.tags.map((t) => `<span class="tag">${esc(t)}</span>`).join("")}
+      </div>
+    </div>`,
+          )
+          .join("\n");
+
+        const interestsHTML = state.interests
+          .map((i) => `<span class="int-item">${esc(i)}</span>`)
+          .join(" · ");
+
+        return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${esc(name)} — ${esc(title)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="${getAllFontImports()}" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #1a1917;
+  --ink-mid: #4a4845;
+  --ink-soft: #7a7672;
+  --ink-faint: #b8b4ae;
+  --rule: #d5d0c8;
+  --rule-light: #e8e4dc;
+  --bg: ${bg};
+  --bg-warm: ${bgWarm};
+  --accent: ${accent};
+  --tag-bg: #ede9e1;
+  --tag-border: #ccc8c0;
+}
+html { background: var(--bg); }
+body { font-family: '${bf}', sans-serif; background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; padding: 0; margin: 0; }
+.page { max-width: 800px; margin: 0 auto; padding: 3.5rem 3rem; }
+.header { display: grid; grid-template-columns: 1fr auto; gap: 1.5rem; align-items: end; padding-bottom: 2rem; border-bottom: 1.5px solid var(--ink); margin-bottom: 2.5rem; }
+.name { font-family: '${df}', serif; font-size: 50px; font-weight: 400; letter-spacing: -1.5px; line-height: 0.95; color: var(--ink); margin-bottom: 0.6rem; }
+/** .name em { font-style: italic; color: var(--accent); } **/
+.title-tag { font-size: 10.5px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 600; color: var(--ink-mid); }
+.header-right { text-align: right; }
+.contact-item { display: block; font-size: 12px; color: var(--ink-soft); line-height: 1.9; }
+.contact-item a { color: var(--ink-soft); text-decoration: none; }
+.contact-item a:hover { color: var(--accent); }
+.contact-label { font-size: 9.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--ink-faint); display: block; margin-bottom: 0.4rem; font-weight: 600; }
+.body-grid { display: grid; grid-template-columns: 1fr 190px; gap: 3rem; align-items: start; }
+.section { margin-bottom: 2.5rem; }
+.section:last-child { margin-bottom: 0; }
+.section-label { font-size: 9.5px; letter-spacing: 2.5px; text-transform: uppercase; font-weight: 600; color: var(--ink-faint); margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+.section-label::after { content: ''; flex: 1; height: 0.5px; background: var(--rule); }
+.profile-text { font-size: 13.5px; line-height: 1.8; color: var(--ink-mid); font-weight: 400; }
+.profile-text strong { color: var(--ink); font-weight: 600; }
+.job { padding-bottom: 1.6rem; margin-bottom: 1.6rem; border-bottom: 0.5px solid var(--rule-light); }
+.job:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+.job-header { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 3px; flex-wrap: wrap; }
+.job-title { font-family: '${df}', serif; font-size: 17px; font-weight: 400; color: var(--ink); letter-spacing: -0.2px; }
+.job-period { font-size: 11.5px; color: var(--ink-soft); white-space: nowrap; font-weight: 400; }
+.job-company { font-size: 10.5px; color: var(--accent); font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; }
+.job-company-row { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; flex-wrap: wrap; }
+.job-sites { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-top: 10px; padding-top: 9px; border-top: 0.5px solid var(--rule-light); }
+.job-sites-label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; font-weight: 600; color: var(--ink-faint); margin-right: 2px; flex-shrink: 0; }
+.job-site-chip { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; color: var(--ink-mid); background: var(--tag-bg); border: 0.5px solid var(--tag-border); border-radius: 4px; padding: 3px 9px; text-decoration: none; transition: color 0.15s, border-color 0.15s, background 0.15s; }
+.job-site-chip:hover { color: var(--accent); border-color: var(--accent); background: var(--bg-warm); }
+.job-site-chip--plain { cursor: default; }
+.job-site-chip svg { flex-shrink: 0; color: var(--ink-soft); }
+.bullet-list { list-style: none; }
+.bullet-list li { font-size: 12.5px; color: var(--ink-mid); padding-left: 14px; position: relative; margin-bottom: 5px; line-height: 1.7; font-weight: 400; }
+.bullet-list li::before { content: '·'; position: absolute; left: 2px; color: var(--accent); font-size: 16px; line-height: 1.1; font-weight: 400; }
+.bullet-list li strong { color: var(--ink); font-weight: 600; }
+.project { padding: 1rem 1.1rem; background: var(--bg-warm); border-left: 2px solid var(--accent); margin-bottom: 0.8rem; border-radius: 0 4px 4px 0; }
+.project:last-child { margin-bottom: 0; }
+.project-title { font-family: '${df}', serif; font-size: 15px; font-weight: 400; color: var(--ink); margin-bottom: 3px; }
+.project-badge { font-size: 9px; color: var(--accent); letter-spacing: 1px; text-transform: uppercase; margin-left: 8px; font-family: '${bf}', sans-serif; }
+.project-meta { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 600; color: var(--ink-soft); margin-bottom: 6px; }
+.project-desc { font-size: 12px; color: var(--ink-mid); line-height: 1.7; font-weight: 400; }
+.skill-group { margin-bottom: 1.2rem; }
+.skill-group:last-child { margin-bottom: 0; }
+.skill-group-label { font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; font-weight: 600; }
+.skill-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { font-size: 11px; padding: 3px 9px; background: var(--tag-bg); border: 0.5px solid var(--tag-border); border-radius: 4px; color: var(--ink-mid); font-weight: 400; }
+.education-entry { font-size: 12.5px; color: var(--ink-mid); line-height: 1.7; font-weight: 400; }
+.education-entry strong { font-weight: 600; color: var(--ink); font-size: 13px; display: block; margin-bottom: 2px; }
+.education-year { font-size: 11px; color: var(--ink-faint); margin-top: 3px; display: block; }
+.edu-note { font-size: 12px; color: var(--ink-soft); line-height: 1.7; font-weight: 400; font-style: italic; margin-top: 0.8rem; padding-top: 0.8rem; border-top: 0.5px solid var(--rule-light); }
+.interests-text { font-size: 12px; color: var(--ink-soft); line-height: 1.8; font-weight: 400; }
+.int-item { display: inline-block; color: var(--ink-mid); font-weight: 400; }
+.sidebar-divider { height: 0.5px; background: var(--rule-light); margin: 1.5rem 0; }
+@media (max-width: 680px) { .page { padding: 2rem 1.5rem; } .header { grid-template-columns: 1fr; } .header-right { text-align: left; } .name { font-size: 38px; } .body-grid { grid-template-columns: 1fr; } }
+@media print { html { background: white; } .page { padding: 2rem; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="header">
+    <div class="header-left">
+      <div class="name">${displayName}</div>
+      <div class="title-tag">${esc(title)}</div>
+    </div>
+    <div class="header-right">
+      <span class="contact-label">Contact</span>
+      ${location ? `<span class="contact-item">${esc(location)}</span>` : ""}
+      ${email ? `<span class="contact-item"><a href="mailto:${esc(email)}">${esc(email)}</a></span>` : ""}
+      ${github ? `<span class="contact-item"><a href="https://${esc(github)}">${esc(github)}</a></span>` : ""}
+      ${linkedin ? `<span class="contact-item"><a href="https://${esc(linkedin)}">${esc(linkedin)}</a></span>` : ""}
+    </div>
+  </header>
+  <div class="body-grid">
+    <main>
+      ${
+        showProfile
+          ? `
+      <div class="section">
+        <div class="section-label">Profile</div>
+        <p class="profile-text">${renderMarkdown(profile)}</p>
+      </div>`
+          : ""
+      }
+      <div class="section">
+        <div class="section-label">Experience</div>
+        ${jobsHTML}
+      </div>
+      ${
+        showProjects && state.projects.length
+          ? `
+      <div class="section">
+        <div class="section-label">Notable Projects</div>
+        ${projectsHTML}
+      </div>`
+          : ""
+      }
+    </main>
+    <aside>
+      <div class="section">
+        <div class="section-label">Tech Stack</div>
+        ${skillsHTML}
+      </div>
+      <div class="sidebar-divider"></div>
+      <div class="section">
+        <div class="section-label">Education</div>
+        <div class="education-entry">
+          <strong>${esc(eduDegree)}</strong>
+          ${esc(eduField)}
+          <span class="education-year">${esc(eduYear)}</span>
+        </div>
+        ${eduNote ? `<p class="edu-note">${escHtml(eduNote)}</p>` : ""}
+      </div>
+      ${
+        showInterests && state.interests.length
+          ? `
+      <div class="sidebar-divider"></div>
+      <div class="section">
+        <div class="section-label">Interests</div>
+        <p class="interests-text">${interestsHTML}</p>
+      </div>`
+          : ""
+      }
+    </aside>
+  </div>
+</div>
+</body>
+</html>`;
+      }
+
+      // ══════════════════════════════════════════════════════
+      // UPDATE PREVIEW
+      // ══════════════════════════════════════════════════════
+      let updateTimer = null;
+      function update() {
+        clearTimeout(updateTimer);
+        updateTimer = setTimeout(() => {
+          const html = generateResumeHTML();
+          const frame = document.getElementById("preview-frame");
+          const doc = frame.contentDocument || frame.contentWindow.document;
+          doc.open();
+          doc.write(html);
+          doc.close();
+          setTimeout(() => {
+            const h = doc.documentElement.scrollHeight;
+            frame.style.height = h + 20 + "px";
+            updateFrameWrapHeight();
+          }, 300);
+          saveToLocalStorage();
+          flashSaved();
+        }, 80);
+      }
+
+      function flashSaved() {
+        const dot = document.getElementById("saveDot");
+        dot.classList.add("visible");
+        setTimeout(() => dot.classList.remove("visible"), 1500);
+      }
+
+      // ══════════════════════════════════════════════════════
+      // DOWNLOAD
+      // ══════════════════════════════════════════════════════
+      function downloadResume() {
+        const html = generateResumeHTML();
+        const blob = new Blob([html], { type: "text/html" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        const name = (document.getElementById("f-name")?.value || "resume")
+          .toLowerCase()
+          .replace(/\s+/g, "_");
+        a.download = `${name}_resume.html`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+
+      // ══════════════════════════════════════════════════════
+      // RESET
+      // ══════════════════════════════════════════════════════
+      function resetToDefaults() {
+        if (!confirm("Reset all fields to default?")) return;
+        location.reload();
+      }
+
+      // ══════════════════════════════════════════════════════
+      // INIT
+      // ══════════════════════════════════════════════════════
+      loadFromLocalStorage();
+      buildInterestsInput();
+      buildJobs();
+      buildProjects();
+      buildSkillGroups();
+      buildColorSwatches();
+      buildBgSwatches();
+      buildFontGrids();
+      changeZoom(0); // apply initial zoom
+      update();
+    </script>
+  </body>
+</html>
